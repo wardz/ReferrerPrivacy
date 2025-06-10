@@ -12,7 +12,7 @@ async function UpdateHeaderRules(config) {
     [config.globalRules, ...config.siteRules].forEach((rule, index) => {
         newRules.push({
             id: index + 1,
-            priority: index > 0 ? 2 : 1,
+            priority: index === 0 ? 2 : 1,
 
             action: {
                 type: 'modifyHeaders',
