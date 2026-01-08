@@ -2,10 +2,10 @@ export default {
     /* Global website rules */
     globalRules: {
         // Allow all websites to send a referrer to e.g *.codepen.io
-        excludedRequestDomains: ['codepen.io', 'cdpn.io', 'jsfiddle.net'],
+            excludedRequestDomains: ['codepen.io', 'cdpn.io', 'jsfiddle.net', 'vimeo.com', 'bunkr.cr'],
 
-        // Allow *.edx.org to send a referrer to any URL it wants
-        excludedInitiatorDomains: ['edx.org'],
+        // Allow these websites to send a referrer to any domain it wants
+        excludedInitiatorDomains: ['edx.org', 'bunkr.cr'],
 
         // Strip cross-origin referers only
         domainType: 'thirdParty',
@@ -35,12 +35,12 @@ export default {
         {
             // Allow *.reddit.com to send referer to *.redditstatic.com and others listed, but NOT vice versa
             initiatorDomains: ['reddit.com'],
-            excludedRequestDomains: ['redditstatic.com', 'redditmedia.com', 'cdn.embedly.com'],
+            excludedRequestDomains: ['redditstatic.com', 'redditmedia.com', 'cdn.embedly.com', 'redd.it'],
             // Optionally set a new referer value instead:
             // setReferrerValue: 'example.com',
         },
         {
-            // Allow *.sony.com to send referer to *.playstation.com AND vice versa
+            // Allow *.sony.com to send referer to *.playstation.com and vice versa
             initiatorDomains: ['sony.com', 'playstation.com'],
             excludedRequestDomains: ['playstation.com', 'sony.com'],
         },
