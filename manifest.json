@@ -3,7 +3,7 @@
   "name": "ReferrerPrivacy",
   "description": "Strips the referer header from cross-origin GET requests and external link navigations.",
   "version": "1.0.0",
-  "minimum_chrome_version": "126",
+  "minimum_chrome_version": "138",
   "icons": {
     "128": "icons/icon128.png"
   },
