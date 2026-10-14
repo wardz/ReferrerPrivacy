@@ -71,7 +71,7 @@ async function UpdateHeaderRules(config) {
  * while still having the code ran at the 'document_start' event. (The chrome.scripting.executeScript() alternative is too slow)
  */
 async function UpdateUserScript(config) {
-    const newScript = [{
+    const newScript = {
         id: 'referrer_privacy',
         runAt: 'document_start',
         world: 'MAIN',
@@ -79,10 +79,14 @@ async function UpdateUserScript(config) {
         allFrames: false, // iframes will only show parent origin as referrer, and is impossible to fully strip JS-wise anyways
         js: [{ code: CreateUserScript(config) }],
         excludeMatches: config.globalRules.excludedRequestDomains.map((domain) => `*://*.${domain}/*`),
-    }];
+    };
 
-    const oldScript = await chrome.userScripts.getScripts();
-    return chrome.userScripts[oldScript.length === 0 ? 'register' : 'update'](newScript);
+    try {
+        const oldScript = await chrome.userScripts.getScripts({ids: [newScript.id]});
+        return await chrome.userScripts[oldScript.length === 0 ? 'register' : 'update']([newScript]);
+    } catch(error) {
+        throw new Error('Failed registering user script. Make sure "Allow User Scripts" is enabled under the extension\'s settings.\n\n', { cause: error });
+    }
 }
 
 /**
