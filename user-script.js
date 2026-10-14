@@ -16,7 +16,7 @@ export default function CreateUserScript(config) {
             const initiator = URL.parse(document.referrer)?.hostname;
             const currentHost = window.location.hostname;
 
-            if (initiator) {
+            if (initiator && initiator !== currentHost) {
                 // Embed the self-contained tldts runtime in this userscript
                 // This is required for eTLD+1 same-domain checking
                 ${tldtsRuntimeBundle}
@@ -24,12 +24,12 @@ export default function CreateUserScript(config) {
                 const initiatorDomain = __referrerTldtsRuntime.getRegistrableDomain(initiator);
                 const currentDomain = __referrerTldtsRuntime.getRegistrableDomain(currentHost);
 
-                // Compare eTLD+1 when both suffixes are recognized.
-                // Otherwise, preserve hostname-to-hostname comparison.
-                const sameDomain =
-                    initiatorDomain !== null && currentDomain !== null
-                        ? initiatorDomain === currentDomain
-                        : initiator === currentHost;
+                // Compare eTLD+1
+                const sameDomain = Boolean(
+                    initiatorDomain &&
+                    currentDomain &&
+                    initiatorDomain === currentDomain
+                );
 
                 // Check cross-origin referrers
                 if (!sameDomain) {
