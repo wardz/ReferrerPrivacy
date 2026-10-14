@@ -2,10 +2,10 @@ export default {
     /* Global website rules */
     globalRules: {
         // Allow all websites to send a referrer to e.g *.codepen.io
-            excludedRequestDomains: ['codepen.io', 'cdpn.io', 'jsfiddle.net', 'vimeo.com', 'bunkr.cr'],
+        excludedRequestDomains: ['codepen.io', 'cdpn.io', 'jsfiddle.net', 'vimeo.com'],
 
         // Allow these websites to send a referrer to any domain it wants
-        excludedInitiatorDomains: ['edx.org', 'bunkr.cr'],
+        excludedInitiatorDomains: ['edx.org'],
 
         // Strip cross-origin referers only
         domainType: 'thirdParty',
@@ -24,9 +24,10 @@ export default {
             'font', // font files
             'stylesheet', // css files
             'script', // js files
-            /* 'xmlhttprequest', // js fetch requests, not recommended enabling */
-            /* 'image', // image files, causes a lot of breakage without adding siteRules exceptions */
-            /* 'media', // audio & video files, causes a lot of breakage without adding siteRules exceptions */
+            // These are not recommended enabling due to frequent site breakage:
+            /* 'xmlhttprequest', // js fetch requests */
+            /* 'image', // image files */
+            /* 'media', // audio & video files */
         ],
     },
 
@@ -35,7 +36,7 @@ export default {
         {
             // Allow *.reddit.com to send referer to *.redditstatic.com and others listed, but NOT vice versa
             initiatorDomains: ['reddit.com'],
-            excludedRequestDomains: ['redditstatic.com', 'redditmedia.com', 'cdn.embedly.com', 'redd.it'],
+            excludedRequestDomains: ['redditstatic.com', 'redditmedia.com', 'cdn.embedly.com', 'redd.it', 'twitch.tv'],
             // Optionally set a new referer value instead:
             // setReferrerValue: 'example.com',
         },
