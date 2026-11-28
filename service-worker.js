@@ -16,18 +16,16 @@ async function UpdateHeaderRules(config) {
 
             action: {
                 type: 'modifyHeaders',
-                requestHeaders: [{
-                    header: 'referer',
-                    operation: rule.setReferrerValue ? 'set' : 'remove',
-                    value: rule.setReferrerValue,
-                }],
+                requestHeaders: [rule.setReferrerValue
+                    ? { header: 'referer', operation: 'set', value: rule.setReferrerValue }
+                    : { header: 'referer', operation: 'remove' }],
             },
 
             condition: {
                 domainType: rule.domainType || config.globalRules.domainType,
                 requestMethods: rule.requestMethods || config.globalRules.requestMethods,
                 resourceTypes: rule.resourceTypes || config.globalRules.resourceTypes,
-                initiatorDomains: rule.initiatorDomains || null,
+                initiatorDomains: rule.initiatorDomains,
 
                 excludedRequestDomains: [
                     ...config.globalRules.excludedRequestDomains,

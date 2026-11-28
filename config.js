@@ -19,7 +19,7 @@ export default {
         // Strip 'referer' header for these resource types
         resourceTypes: [
             'main_frame', // top level requests from website
-            'sub_frame', // sub level requests from website (iframes, popups, about:*, data:*, etc)
+            'sub_frame', // sub level requests from website (iframes, about:*, data:*, etc)
             'object', // embedded html objects
             'font', // font files
             'stylesheet', // css files

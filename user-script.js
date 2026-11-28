@@ -16,48 +16,54 @@ export default function CreateUserScript(config) {
     const siteRules = JSON.stringify(config.siteRules);
 
     return `
-        (function () {
-            if (document.referrer && window.location.hostname) {
-                const initiator = URL.parse(document.referrer)?.hostname;
-                const currentHost = window.location.hostname;
+        if (document.referrer && window.location.hostname) {
+            const initiator = URL.parse(document.referrer)?.hostname;
+            const currentHost = window.location.hostname;
 
-                if (initiator && initiator !== currentHost) {
-                    // Embed the self-contained tldts runtime in this userscript
-                    // This is required for eTLD+1 same-domain checking
-                    ${tldtsRuntimeBundle}
+            if (initiator && initiator !== currentHost) {
+                // Embed the self-contained tldts runtime in this userscript
+                // This is required for eTLD+1 same-domain checking
+                const __referrerTldtsRuntime = (() => { ${tldtsRuntimeBundle}; return __referrerTldtsRuntime; })();
 
-                    const initiatorDomain = __referrerTldtsRuntime.getRegistrableDomain(initiator);
-                    const currentDomain = __referrerTldtsRuntime.getRegistrableDomain(currentHost);
+                const initiatorDomain = __referrerTldtsRuntime.getRegistrableDomain(initiator);
+                const currentDomain = __referrerTldtsRuntime.getRegistrableDomain(currentHost);
 
-                    // Compare eTLD+1
-                    const sameDomain = Boolean(
-                        initiatorDomain &&
-                        currentDomain &&
-                        initiatorDomain === currentDomain
-                    );
+                // Compare eTLD+1
+                const sameDomain = Boolean(
+                    initiatorDomain &&
+                    currentDomain &&
+                    initiatorDomain === currentDomain
+                );
 
-                    // Check cross-origin referrers
-                    if (!sameDomain) {
-                        const initiatorMatches = (host) => initiator === host || initiator.endsWith('.' + host);
-                        const domainMatches = (host) => currentHost === host || currentHost.endsWith('.' + host);
+                // Check cross-origin referrers
+                if (!sameDomain) {
+                    const initiatorMatches = (host) => initiator === host || initiator.endsWith('.' + host);
+                    const domainMatches = (host) => currentHost === host || currentHost.endsWith('.' + host);
 
-                        // Skip if initiator origin is globally excluded
-                        if (!${globalRules}.excludedInitiatorDomains?.some(initiatorMatches)) { // See also userscript's excludeMatches
-                            const rule = ${siteRules}.find((rule) => rule.initiatorDomains?.find(initiatorMatches));
+                    // Skip if initiator origin is globally excluded
+                    if (!${globalRules}.excludedInitiatorDomains?.some(initiatorMatches)) { // See also userscript's excludeMatches
+                        const rule = ${siteRules}.find((rule) => rule.initiatorDomains?.find(initiatorMatches));
 
-                            // Skip if initiator origin is allowed to send referrer to current request's origin
-                            if (!rule?.excludedRequestDomains?.some(domainMatches)) {
+                        // Skip if initiator origin is allowed to send referrer to current request's origin
+                        if (!rule?.excludedRequestDomains?.some(domainMatches)) {
 
-                                // Set readonly 'document.referrer' to a new value by overriding its getter
-                                Reflect.defineProperty(Document.prototype, 'referrer', {
-                                    ...Object.getOwnPropertyDescriptor(Document.prototype, 'referrer'),
-                                    get: () => rule?.setReferrerValue ?? '',
-                                });
-                            }
+                            // Set readonly 'document.referrer' to a new value by overriding its getter
+                            const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'referrer');
+                            const value = rule.setReferrerValue ?? '';
+
+                            Reflect.defineProperty(Document.prototype, 'referrer', {
+                                ...desc,
+                                get: new Proxy(desc.get, {
+                                    apply(target, thisArg, args) {
+                                        Reflect.apply(target, thisArg, args); // keeps the native "Illegal invocation" check
+                                        return value;
+                                    },
+                                }),
+                            });
                         }
                     }
                 }
             }
-        })();
+        }
     `;
 }
