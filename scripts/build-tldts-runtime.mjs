@@ -4,24 +4,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-// The code to be bundled into the extension/user-script (../vendor/tldts-runtime.js)
+// The code to be bundled into the extension / user-script (../vendor/tldts-runtime.js)
 // $ node scripts/build-tldts-runtime.mjs
 const entryPoint = `
     import { parse } from 'tldts-experimental';
 
     export function getRegistrableDomain(hostname) {
-        const result = parse(hostname, {
-            allowPrivateDomains: true,
-        });
-
-        if (
-            !result.domain ||
-            (!result.isIcann && !result.isPrivate)
-        ) {
-            return null;
-        }
-
-        return result.domain;
+      return parse(hostname, { allowPrivateDomains: true }).domain;
     }
 `;
 

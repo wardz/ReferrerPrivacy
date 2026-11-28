@@ -23,10 +23,10 @@ export default function CreateUserScript(config) {
             if (initiator && initiator !== currentHost) {
                 // Embed the self-contained tldts runtime in this userscript
                 // This is required for eTLD+1 same-domain checking
-                const __referrerTldtsRuntime = (() => { ${tldtsRuntimeBundle}; return __referrerTldtsRuntime; })();
+                const tldts = (() => { ${tldtsRuntimeBundle}; return __referrerTldtsRuntime; })();
 
-                const initiatorDomain = __referrerTldtsRuntime.getRegistrableDomain(initiator);
-                const currentDomain = __referrerTldtsRuntime.getRegistrableDomain(currentHost);
+                const initiatorDomain = tldts.getRegistrableDomain(initiator);
+                const currentDomain = tldts.getRegistrableDomain(currentHost);
 
                 // Compare eTLD+1
                 const sameDomain = Boolean(
@@ -49,7 +49,7 @@ export default function CreateUserScript(config) {
 
                             // Set readonly 'document.referrer' to a new value by overriding its getter
                             const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'referrer');
-                            const value = rule.setReferrerValue ?? '';
+                            const value = rule?.setReferrerValue ?? '';
 
                             Reflect.defineProperty(Document.prototype, 'referrer', {
                                 ...desc,
