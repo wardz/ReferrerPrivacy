@@ -25,10 +25,14 @@ const entryPoint = `
     }
 `;
 
+
+const projectRoot = fileURLToPath(new URL('..', import.meta.url));
+const outputDir = path.join(projectRoot, 'vendor');
+
 const result = await build({
     stdin: {
         contents: entryPoint,
-        resolveDir: process.cwd(),
+        resolveDir: projectRoot,
         sourcefile: 'tldts-runtime.js',
         loader: 'js',
     },
@@ -44,10 +48,6 @@ const result = await build({
 });
 
 const bundleCode = result.outputFiles[0].text;
-
-const outputDir = fileURLToPath(
-    new URL('../vendor/', import.meta.url),
-);
 
 await mkdir(outputDir, { recursive: true });
 
