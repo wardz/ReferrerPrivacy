@@ -4,16 +4,23 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-// The code to be bundled into the extension / user-script (../vendor/tldts-runtime.js)
+// The code to be bundled into the extension.
 // $ node scripts/build-tldts-runtime.mjs
 const entryPoint = `
     import { parse } from 'tldts-experimental';
 
+    // Chrome compares full hostnames for these
+    const NON_PUBLIC = new Set([
+        'local', 'localhost', 'localdomain', 'internal', 'lan',
+        'home', 'intranet', 'corp', 'test', 'consul', 'domain',
+    ]);
+
     export function getRegistrableDomain(hostname) {
-      return parse(hostname, { allowPrivateDomains: true }).domain;
+        const info = parse(hostname, { allowPrivateDomains: true });
+        if (!info.domain || NON_PUBLIC.has(info.publicSuffix)) return null;
+        return info.domain;
     }
 `;
-
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 const outputDir = path.join(projectRoot, 'vendor');
@@ -25,12 +32,11 @@ const result = await build({
         sourcefile: 'tldts-runtime.js',
         loader: 'js',
     },
-
     bundle: true,
     write: false,
     platform: 'browser',
     format: 'iife',
-    globalName: '__referrerTldtsRuntime',
+    globalName: '__tldtsRuntimeBundle',
     treeShaking: true,
     minify: true,
     legalComments: 'inline',

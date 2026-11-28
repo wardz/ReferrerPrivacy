@@ -29,7 +29,7 @@ async function UpdateHeaderRules(config) {
 
                 excludedRequestDomains: [
                     ...config.globalRules.excludedRequestDomains,
-                    ...(rule.excludedRequestDomains || []),
+                    ...(index > 0 ? rule.excludedRequestDomains ?? [] : []),
                 ],
 
                 excludedInitiatorDomains: index > 0 ? rule.excludedInitiatorDomains : [ // skip if not globalRules

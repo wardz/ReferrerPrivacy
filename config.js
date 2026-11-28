@@ -38,7 +38,7 @@ export default {
             initiatorDomains: ['reddit.com'],
             excludedRequestDomains: ['redditstatic.com', 'redditmedia.com', 'cdn.embedly.com', 'redd.it', 'twitch.tv'],
             // Optionally set a new referer value instead:
-            // setReferrerValue: 'example.com',
+            // setReferrerValue: 'https://example.com/',
         },
         {
             // Allow *.sony.com to send referer to *.playstation.com and vice versa

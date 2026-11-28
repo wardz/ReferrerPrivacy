@@ -23,7 +23,7 @@ export default function CreateUserScript(config) {
             if (initiator && initiator !== currentHost) {
                 // Embed the self-contained tldts runtime in this userscript
                 // This is required for eTLD+1 same-domain checking
-                const tldts = (() => { ${tldtsRuntimeBundle}; return __referrerTldtsRuntime; })();
+                const tldts = (() => { ${tldtsRuntimeBundle}; return __tldtsRuntimeBundle; })();
 
                 const initiatorDomain = tldts.getRegistrableDomain(initiator);
                 const currentDomain = tldts.getRegistrableDomain(currentHost);
@@ -45,7 +45,7 @@ export default function CreateUserScript(config) {
                         const rule = ${siteRules}.find((rule) => rule.initiatorDomains?.find(initiatorMatches));
 
                         // Skip if initiator origin is allowed to send referrer to current request's origin
-                        if (!rule?.excludedRequestDomains?.some(domainMatches)) {
+                        if ((rule?.resourceTypes ?? ${globalRules}.resourceTypes).includes('main_frame') && !rule?.excludedRequestDomains?.some(domainMatches)) {
 
                             // Set readonly 'document.referrer' to a new value by overriding its getter
                             const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'referrer');
