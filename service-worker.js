@@ -50,7 +50,7 @@ async function UpdateHeaderRules(config) {
         newRules.forEach((rule, index) => {
             const copy = structuredClone(rule); // reuse user's referrer rules for same domain exceptions
             copy.id = length + index;
-            copy.action.requestHeaders[0].header = 'origin';
+            copy.action.requestHeaders = [{ header: 'origin', operation: 'remove' }];
             copy.condition.resourceTypes = ['font']; // make sure we only run for fonts this time
             newRules.push(copy);
         });
