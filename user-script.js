@@ -53,12 +53,7 @@ export default function CreateUserScript(config) {
 
                             Reflect.defineProperty(Document.prototype, 'referrer', {
                                 ...desc,
-                                get: new Proxy(desc.get, {
-                                    apply(target, thisArg, args) {
-                                        Reflect.apply(target, thisArg, args); // keeps the native "Illegal invocation" check
-                                        return value;
-                                    },
-                                }),
+                                get: new Proxy(desc.get, { apply: () => value }),
                             });
                         }
                     }
