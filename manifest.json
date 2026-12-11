@@ -11,13 +11,20 @@
     "service_worker": "service-worker.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["document-referrer.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
   "host_permissions": [
     "http://*/*",
     "https://*/*"
   ],
   "permissions": [
     "declarativeNetRequest",
-    "userScripts",
     "storage"
   ]
 }

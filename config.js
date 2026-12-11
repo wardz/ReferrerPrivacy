@@ -16,6 +16,11 @@ export default {
         // Strip 'origin' header for cross-origin font requests
         stripFontOrigin: true,
 
+        // Also strip document.referrer on cross-site pages whose referer header was stripped.
+        // Uses a Server-Timing marker that is hidden from the page again (see document-referrer.js).
+        // Only applies when domainType is 'thirdParty'.
+        stripDocumentReferrer: true,
+
         // Strip 'referer' header for these resource types
         resourceTypes: [
             'main_frame', // top level requests from website
