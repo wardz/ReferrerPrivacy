@@ -1,6 +1,8 @@
 /* eslint-disable import/extensions */
 import config from './config.js';
-import CreateUserScript from './user-script.js';
+
+// Server-Timing entry name that document-referrer.js looks for
+const REFERRER_MARKER = 'referrer-privacy';
 
 /**
  * Register or update HTTP header modification rules using chrome.declarativeNetRequest.
@@ -54,6 +56,49 @@ async function UpdateHeaderRules(config) {
         });
     }
 
+    // Referer rules for actual third-party (cross-site) navigations
+    const navigationRules = newRules.slice(0, config.siteRules.length + 1)
+        .filter((rule) => rule.condition.domainType === 'thirdParty' && rule.condition.resourceTypes.includes('main_frame'));
+    const markerHeader = (rule) => ({
+        header: 'server-timing',
+        operation: 'append',
+        value: `${REFERRER_MARKER};desc=${JSON.stringify(rule.action.requestHeaders[0].value ?? '')}`,
+    });
+
+    // Mark third-party main_frame responses whose referrer was stripped (optional).
+    // document-referrer.js reads the marker from the page's Server-Timing entries, applies it to
+    // document.referrer and hides it again. This way Chrome makes the same-site decision for both.
+    if (config.globalRules.stripDocumentReferrer) {
+        const length = newRules.length + 1;
+        navigationRules.forEach((rule, index) => {
+            newRules.push({
+                id: length + index,
+                priority: rule.priority,
+                action: { type: 'modifyHeaders', responseHeaders: [markerHeader(rule)] },
+                condition: { ...rule.condition, resourceTypes: ['main_frame'] },
+            });
+        });
+    }
+
+    // A site's service worker forwards navigations with fetch(), which Chrome sends as 'xmlhttprequest'
+    // from outside any tab (tabId -1), so the rules above miss it. tabIds only works in session rules,
+    // which are cleared on browser restart, so they are re-added on startup.
+    const workerRules = navigationRules.map((rule, index) => ({
+        id: index + 1,
+        priority: rule.priority,
+        action: {
+            type: 'modifyHeaders',
+            requestHeaders: rule.action.requestHeaders,
+            ...(config.globalRules.stripDocumentReferrer && { responseHeaders: [markerHeader(rule)] }),
+        },
+        condition: { ...rule.condition, tabIds: [-1], resourceTypes: ['xmlhttprequest'] },
+    }));
+    const oldSessionRules = await chrome.declarativeNetRequest.getSessionRules();
+    await chrome.declarativeNetRequest.updateSessionRules({
+        removeRuleIds: oldSessionRules.map((rule) => rule.id),
+        addRules: workerRules,
+    });
+
     const oldRules = await chrome.declarativeNetRequest.getDynamicRules();
     return chrome.declarativeNetRequest.updateDynamicRules({
         removeRuleIds: oldRules.map((rule) => rule.id),
@@ -62,38 +107,8 @@ async function UpdateHeaderRules(config) {
 }
 
 /**
- * Register or update our user script that handles modifying the 'document.referrer' value.
- * Note: Requires that "Allow User Scripts" is enabled for the extension.
- *
- * Unlike content script, a user script allows us to pass the current loaded config object to the isolated world JS code
- * while still having the code ran at the 'document_start' event. (The chrome.scripting.executeScript() alternative is too slow)
- */
-async function UpdateUserScript(config) {
-    const newScript = {
-        id: 'referrer_privacy',
-        runAt: 'document_start',
-        world: 'MAIN',
-        matches: ['*://*/*'],
-        allFrames: false, // iframes will only show parent origin as referrer, and is impossible to fully strip JS-wise anyways
-        js: [{ code: CreateUserScript(config) }],
-        excludeMatches: config.globalRules.excludedRequestDomains.map((domain) => `*://*.${domain}/*`),
-    };
-
-    try {
-        const oldScript = await chrome.userScripts.getScripts({ids: [newScript.id]});
-        return await chrome.userScripts[oldScript.length === 0 ? 'register' : 'update']([newScript]);
-    } catch(error) {
-        throw new Error('Failed registering user script. Make sure "Allow User Scripts" is enabled under the extension\'s settings.\n\n', { cause: error });
-    }
-}
-
-/**
  * Initialize the extension.
  */
-chrome.runtime.onInstalled.addListener(async () => {
-    // try {
-    // const config = await SetupStorage();
-    await UpdateHeaderRules(config);
-    await UpdateUserScript(config);
-    // catch (err) { console.log(err) };
-});
+chrome.runtime.onInstalled.addListener(() => UpdateHeaderRules(config));
+// Session rules (see above) don't survive a browser restart
+chrome.runtime.onStartup.addListener(() => UpdateHeaderRules(config));
